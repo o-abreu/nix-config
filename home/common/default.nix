@@ -1,0 +1,4 @@
+{ importAll, ... }:
+{
+  imports = importAll { dir = ./.; };
+}
