@@ -5,13 +5,14 @@
 }:
 let
   cfg = config.programs.yazi.plugins;
+  plugin = "lazygit";
 in
 {
-  programs.yazi.keymap.mgr.prepend_keymap = lib.mkIf (lib.hasAttr "smart-paste" cfg) [
+  programs.yazi.keymap.mgr.prepend_keymap = lib.mkIf (lib.hasAttr plugin cfg) [
     {
-      on = [ "m" ];
-      run = "plugin relative-motions";
-      desc = "Trigger a new relative motion";
+      on = [ "t" "l" ];
+      run = "plugin ${plugin}";
+      desc = "Open lazygit";
     }
   ];
 }
