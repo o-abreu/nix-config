@@ -10,5 +10,6 @@
     lib.mkIf hmConfig.programs.librewolf.enable
       [
         ".librewolf"
+        ".cache/librewolf"
       ];
 }
