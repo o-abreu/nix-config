@@ -43,6 +43,27 @@
       2. If it fails with "command not found", retry with `,` prefix
       3. Comma caches package resolutions for fast subsequent runs
 
+      ## Wrappers Pattern
+
+      Wrapping executables uses `wrappers` (github:Lassulus/wrappers), bound as
+      a `_module.args` for every NixOS and Home-Manager module
+      (`outputs.nix`). Follow these rules:
+
+      - Configuration that reaches the program through environment variables,
+        CLI flags, PATH, or sops-secret preloads goes into
+        `wrappers.wrapPackage` (see `modules/home-manager/wfrc`,
+        `modules/home-manager/presenterm`, `modules/home-manager/opencode`).
+      - File-based configuration stays in Home-Manager (`xdg.configFile`,
+        `pkgs.formats.*`); wrappers does not take it over.
+      - Logic-bearing scripts keep using `pkgs.writeShellApplication`.
+      - Wrap a binary at exactly one point: never `makeWrapper` at package
+        level plus a user-level `wrapPackage`.
+      - Modules consuming `wrappers` must declare the module-argument guard:
+        `wrappers ? throw "<name>: missing the `wrappers` module argument"`.
+      - When a second consumer needs the same wrapped package, graduate to
+        `wlib.wrapModule` and export it via `outputs` instead of duplicating
+        `wrapPackage` calls.
+
       ## Safety rules
 
       Unless told otherwise, always use the **edit tool** to edit files. If you do not have permission to use that tool, **stop** and prompt the user to change to a mode that has access to that tool. **Never** try to workaround using the edit tool to make file modifications.
