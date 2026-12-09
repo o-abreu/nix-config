@@ -1049,6 +1049,54 @@
         "type": "github"
       }
     },
+    "piper-voice-faber": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-zvJ2VYRZRuH/n7ZI3HKynlPlaqNGu4WtAtwxOBMoUK8=",
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx"
+      }
+    },
+    "piper-voice-faber-config": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-UjZcrOLbP+bkGEo8/s3aAz86AG873y+E36y33WpioW0=",
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json"
+      }
+    },
+    "piper-voice-lessac": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-EfsPKV7XSOp55RMwo+RTyh8ndouzoKeltIkfKMpUXPM=",
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx"
+      }
+    },
+    "piper-voice-lessac-config": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-gvEpnvJiHX/aUJkdmkcRB/5xoW2IMfoTggRdKIv6PBU=",
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx.json"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx.json"
+      }
+    },
     "presenterm-nvim": {
       "flake": false,
       "locked": {
@@ -1171,6 +1219,10 @@
         "nvim-prose": "nvim-prose",
         "opencode-nvim": "opencode-nvim",
         "patricio-skills": "patricio-skills",
+        "piper-voice-faber": "piper-voice-faber",
+        "piper-voice-faber-config": "piper-voice-faber-config",
+        "piper-voice-lessac": "piper-voice-lessac",
+        "piper-voice-lessac-config": "piper-voice-lessac-config",
         "presenterm-nvim": "presenterm-nvim",
         "preservation": "preservation",
         "pyproject-build-systems": "pyproject-build-systems",

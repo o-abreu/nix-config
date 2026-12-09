@@ -47,6 +47,32 @@
 
     stylix.url = "github:nix-community/stylix/master";
 
+    # INFO: Piper TTS voice models, pinned from HuggingFace
+    # (rhasspy/piper-voices, tag v1.0.0). Consumed by the resident Piper HTTP
+    # server backing Foliate's Read Aloud — see
+    # home/features/programs/gui/office/foliate.nix. All four voices are
+    # commercial-permissive (see each voice's MODEL_CARD upstream).
+    piper-voice-lessac = {
+      url = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx";
+      type = "file";
+      flake = false;
+    };
+    piper-voice-lessac-config = {
+      url = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/high/en_US-lessac-high.onnx.json";
+      type = "file";
+      flake = false;
+    };
+    piper-voice-faber = {
+      url = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx";
+      type = "file";
+      flake = false;
+    };
+    piper-voice-faber-config = {
+      url = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json";
+      type = "file";
+      flake = false;
+    };
+
     # INFO: System and hardware
     systems.url = "github:nix-systems/default-linux";
     nixos-hardware.url = "github:nixos/nixos-hardware/master";

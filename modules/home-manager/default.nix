@@ -5,6 +5,7 @@ in
 {
   cheatsheet = tree [ ./cheatsheet ];
   librewolf-extensions = tree [ ./librewolf-extensions ];
+  speech-dispatcher = tree [ ./speech-dispatcher ];
   mutability = tree [ ./mutability ];
   opencode = tree [ ./opencode ];
   presenterm = tree [ ./presenterm ];
