@@ -12,7 +12,7 @@
 
       # Keys lacking a kanata name map to their linux keycodes:
       # KEY_KBDILLUMTOGGLE=228
-      # KEY_DISPLAYTOGGLE=431 (0x1af)
+      # KEY_DISPLAYTOGGLE=431 (0x1af) -> xkeyboard-config keysym XF86DisplayToggle
       # KEY_TOUCHPAD_TOGGLE=530 (0x212)
       localKeys = {
         kbtoggle = 228;

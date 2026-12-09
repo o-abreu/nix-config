@@ -11,16 +11,15 @@ fi
 
 result=$(cat "$navi_out")
 
-hyprctl dispatch focuswindow "address:$active_win"
+hyprctl dispatch "hl.dsp.focus({ window = 'address:$active_win' })"
 
 key="${result%% / *}"
 
-# Hyprland dispatch commands (! prefix)
+# Hyprland dispatch commands (! prefix) - now Lua `hl.dsp.*` expressions
 case "$key" in
 !*)
   cmd="${key#!}"
-  # shellcheck disable=SC2086
-  hyprctl dispatch $cmd
+  hyprctl dispatch "$cmd"
   exit 0
   ;;
 esac

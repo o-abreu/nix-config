@@ -78,8 +78,11 @@ wezterm_pid=$!
 for _ in $(seq 1 20); do
   addr=$(hyprctl clients -j | jq -r '[.[] | select(.class == "presenterm") | .address][0] // empty')
   if [[ -n "$addr" && "$addr" != "null" ]]; then
-    hyprctl dispatch focuswindow "address:${addr}"
-    hyprctl dispatch fullscreen 1
+    # INFO: Lua-era Hyprland (>= 0.56) only accepts `hl.dsp.*` expressions in
+    #       `hyprctl dispatch`; the legacy `focuswindow`/`fullscreen` syntax
+    #       evaluates as `hl.dispatch(focuswindow ...)` and fails to parse.
+    hyprctl dispatch "hl.dsp.focus({ window = 'address:${addr}' })"
+    hyprctl dispatch "hl.dsp.window.fullscreen({ action = 'set', mode = 'fullscreen', window = 'address:${addr}' })"
     break
   fi
   sleep 0.1
