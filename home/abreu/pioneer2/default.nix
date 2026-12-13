@@ -11,8 +11,7 @@
 
       (import-tree [../../features])
       ../_git.nix
-      ../_neomutt.nix
-      ../_himalaya.nix
+      ../_mail.nix
     ]
     # Custom modules
     ++ (builtins.attrValues outputs.modules.homeManager);

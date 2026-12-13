@@ -22,7 +22,8 @@
   ...
 }: let
   enabled = config.programs.himalaya.enable;
-  # Set together with `programs.himalaya.enable` in `home/abreu/_himalaya.nix`;
+  # Set together with `programs.himalaya.enable` in
+  # `home/features/programs/cli/mail/himalaya.nix`;
   # a null package (the option's default) would break the server command, so
   # fail loudly instead of generating an empty path.
   himalayaPkg =
@@ -30,7 +31,7 @@
       pkg = config.programs.himalaya.package;
     in
       if pkg == null
-      then throw "opencode mcp himalaya: programs.himalaya.package must be pinned (see pkgs/himalaya and home/abreu/_himalaya.nix)"
+      then throw "opencode mcp himalaya: programs.himalaya.package must be pinned (see pkgs/himalaya; set in features/programs/cli/mail/himalaya.nix)"
       else pkg;
 in {
   programs = {

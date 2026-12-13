@@ -6,11 +6,12 @@
 #     opencode agents consume (`mcp/himalaya.nix`): read-only by default,
 #     with `--allow-write`/`--allow-send` opt-ins.
 #   * The mail configuration is written against the 3.x CLI grammar, which
-#     refuses unknown keys (`home/abreu/_neomutt.nix`,
-#     `home/abreu/_himalaya.nix`); mixing a 2.x binary under it would break
-#     at first connection.
+#     refuses unknown keys (`home/abreu/_mail.nix`,
+#     `home/features/programs/cli/mail/`); mixing a 2.x binary under it
+#     would break at first connection.
 #   * One input bump (`nix flake update himalaya`) moves every consumer:
-#     neomutt's screener/send-later scripts (`home/abreu/_neomutt.nix`
+#     neomutt's screener/send-later scripts
+#     (`home/features/programs/cli/mail/{screener,send-later}.nix`
 #     runtimeInputs) and the MCP servers.
 #
 # Costs to know about: the upstream flake builds from source against its own
