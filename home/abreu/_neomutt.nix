@@ -17,13 +17,13 @@
 # `writeShellApplication`s rather than `wrappers.wrapPackage`s.
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }: let
-  # himalaya 3.0.0 from upstream (nixpkgs is on 2.2.1, which has no `mcp`).
-  himalaya = inputs.himalaya.packages.${pkgs.system}.default;
+  # himalaya 3.0.0 from upstream (nixpkgs is on 2.2.1, which has no `mcp`);
+  # see pkgs/himalaya for the rationale behind the pin.
+  himalaya = pkgs.himalaya;
 
   ortieStateDir = "${config.xdg.stateHome}/ortie";
 

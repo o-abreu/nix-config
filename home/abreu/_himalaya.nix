@@ -3,16 +3,16 @@
 # declaration; this module only attaches himalaya client settings to those
 # accounts, so both clients stay fed from one declaration.
 #
-# himalaya is pinned to 3.0.0 from upstream (see flake.nix): the `himalaya
+# The package is pinned to upstream 3.0.0 (see `pkgs/himalaya`): the `himalaya
 # mcp` stdio server the agents consume exists only there, and 3.x refuses
-# unknown configuration keys, so the settings below follow the 3.x grammar.
+# unknown configuration keys, so the settings generated from the shared
+# accounts (`../abreu/_neomutt.nix`) follow the 3.x grammar.
 {
-  inputs,
   pkgs,
   ...
 }: {
   programs.himalaya = {
     enable = true;
-    package = inputs.himalaya.packages.${pkgs.system}.default;
+    package = pkgs.himalaya;
   };
 }

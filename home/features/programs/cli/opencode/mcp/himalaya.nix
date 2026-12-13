@@ -22,7 +22,7 @@
       pkg = config.programs.himalaya.package;
     in
       if pkg == null
-      then throw "opencode mcp himalaya: programs.himalaya.package must be pinned (see home/abreu/_himalaya.nix)"
+      then throw "opencode mcp himalaya: programs.himalaya.package must be pinned (see pkgs/himalaya and home/abreu/_himalaya.nix)"
       else pkg;
 in {
   programs = {
