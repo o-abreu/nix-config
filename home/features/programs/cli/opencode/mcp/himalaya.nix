@@ -8,6 +8,14 @@
 #
 # research/learn need no explicit deny: they inherit the global one below
 # (same pattern as context7 and morph-mcp).
+#
+# NOTE: `himalaya mcp` serves ONE account — without `-a` it serves the
+# default one (`usp`). That is deliberate for now: the primary inbox is the
+# agent surface. Per-account servers (`himalaya -a grace mcp`, …) are a
+# small addition to `mcp.servers` below if grace/disroot ever need agent
+# access — but the global deny must then widen to `himalaya*` (matching the
+# hyphenated server names) in the same change, since these allow-lists rely
+# on exact `himalaya_<tool>` prefixes overriding the deny.
 {
   config,
   lib,

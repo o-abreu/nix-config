@@ -60,20 +60,24 @@
     client-secret.raw = "<google-oauth-client-secret>";
     extras.access_type = "offline";
     auto-refresh = true;
-    endpoints.authorization = "https://accounts.google.com/o/oauth2/v2/auth";
-    endpoints.token = "https://oauth2.googleapis.com/token";
-    endpoints.revocation = "https://oauth2.googleapis.com/revoke";
-    scopes = [
-      "https://mail.google.com/"
-      "https://www.googleapis.com/auth/calendar"
-      "https://www.googleapis.com/auth/contacts"
-      "https://www.googleapis.com/auth/tasks"
-    ];
-    storage.read.command = "cat ${tokenFile} 2>/dev/null || true";
-    storage.write.command = "umask 077; cat > ${tokenFile}";
+    endpoints = {
+      authorization = "https://accounts.google.com/o/oauth2/v2/auth";
+      token = "https://oauth2.googleapis.com/token";
+      revocation = "https://oauth2.googleapis.com/revoke";
+      scopes = [
+        "https://mail.google.com/"
+        "https://www.googleapis.com/auth/calendar"
+        "https://www.googleapis.com/auth/contacts"
+        "https://www.googleapis.com/auth/tasks"
+      ];
+    };
+    storage = {
+      read.command = "cat ${tokenFile} 2>/dev/null || true";
+      write.command = "umask 077; cat > ${tokenFile}";
+    };
   };
 
-  ortieConfig = (pkgs.formats.toml { }).generate "ortie-config.toml" {
+  ortieConfig = (pkgs.formats.toml {}).generate "ortie-config.toml" {
     accounts.usp = ortieGoogleAccount {
       tokenFile = "${ortieStateDir}/usp-token.json";
     };
@@ -321,12 +325,30 @@ in {
       enable = true;
       mailboxType = "imap";
       extraMailboxes = [
-        {name = "Archive"; mailbox = "[Gmail]/All Mail";}
-        {name = "Spam"; mailbox = "[Gmail]/Spam";}
-        {name = "ScreenedOut"; mailbox = "ScreenedOut";}
-        {name = "Feed"; mailbox = "Feed";}
-        {name = "PaperTrail"; mailbox = "PaperTrail";}
-        {name = "ToScreen"; mailbox = "ToScreen";}
+        {
+          name = "Archive";
+          mailbox = "[Gmail]/All Mail";
+        }
+        {
+          name = "Spam";
+          mailbox = "[Gmail]/Spam";
+        }
+        {
+          name = "ScreenedOut";
+          mailbox = "ScreenedOut";
+        }
+        {
+          name = "Feed";
+          mailbox = "Feed";
+        }
+        {
+          name = "PaperTrail";
+          mailbox = "PaperTrail";
+        }
+        {
+          name = "ToScreen";
+          mailbox = "ToScreen";
+        }
       ];
       extraConfig = ''
         # OAuth2 via the shared ortie token provider
@@ -381,12 +403,30 @@ in {
       enable = true;
       mailboxType = "imap";
       extraMailboxes = [
-        {name = "Archive"; mailbox = "[Gmail]/All Mail";}
-        {name = "Spam"; mailbox = "[Gmail]/Spam";}
-        {name = "ScreenedOut"; mailbox = "ScreenedOut";}
-        {name = "Feed"; mailbox = "Feed";}
-        {name = "PaperTrail"; mailbox = "PaperTrail";}
-        {name = "ToScreen"; mailbox = "ToScreen";}
+        {
+          name = "Archive";
+          mailbox = "[Gmail]/All Mail";
+        }
+        {
+          name = "Spam";
+          mailbox = "[Gmail]/Spam";
+        }
+        {
+          name = "ScreenedOut";
+          mailbox = "ScreenedOut";
+        }
+        {
+          name = "Feed";
+          mailbox = "Feed";
+        }
+        {
+          name = "PaperTrail";
+          mailbox = "PaperTrail";
+        }
+        {
+          name = "ToScreen";
+          mailbox = "ToScreen";
+        }
       ];
       extraConfig = ''
         # OAuth2 via the shared ortie token provider
@@ -441,11 +481,26 @@ in {
       enable = true;
       mailboxType = "imap";
       extraMailboxes = [
-        {name = "Archive"; mailbox = "Archive";}
-        {name = "ScreenedOut"; mailbox = "ScreenedOut";}
-        {name = "Feed"; mailbox = "Feed";}
-        {name = "PaperTrail"; mailbox = "PaperTrail";}
-        {name = "ToScreen"; mailbox = "ToScreen";}
+        {
+          name = "Archive";
+          mailbox = "Archive";
+        }
+        {
+          name = "ScreenedOut";
+          mailbox = "ScreenedOut";
+        }
+        {
+          name = "Feed";
+          mailbox = "Feed";
+        }
+        {
+          name = "PaperTrail";
+          mailbox = "PaperTrail";
+        }
+        {
+          name = "ToScreen";
+          mailbox = "ToScreen";
+        }
       ];
       extraConfig = ''
         macro index,pager A "<save-message>+Archive<enter>" "archive"
@@ -473,27 +528,87 @@ in {
       # ABNT home-row rotation (hjkl -> jklç), mirroring nixvim/yazi:
       # k down, l up, j left/back. `ç` is a macro (binds take single-byte
       # keys only), and `j` in the index stays untouched so it cannot quit.
-      {map = ["index" "browser" "attach"]; key = "k"; action = "next-entry";}
-      {map = ["index" "browser" "attach"]; key = "l"; action = "previous-entry";}
-      {map = ["browser" "attach"]; key = "j"; action = "exit";}
-      {map = ["pager"]; key = "k"; action = "next-line";}
-      {map = ["pager"]; key = "l"; action = "previous-line";}
-      {map = ["pager"]; key = "j"; action = "exit";}
-      {map = ["pager"]; key = "G"; action = "bottom";}
-      {map = ["index"]; key = "G"; action = "last-entry";}
-      {map = ["index"]; key = "/"; action = "limit";}
+      {
+        map = ["index" "browser" "attach"];
+        key = "k";
+        action = "next-entry";
+      }
+      {
+        map = ["index" "browser" "attach"];
+        key = "l";
+        action = "previous-entry";
+      }
+      {
+        map = ["browser" "attach"];
+        key = "j";
+        action = "exit";
+      }
+      {
+        map = ["pager"];
+        key = "k";
+        action = "next-line";
+      }
+      {
+        map = ["pager"];
+        key = "l";
+        action = "previous-line";
+      }
+      {
+        map = ["pager"];
+        key = "j";
+        action = "exit";
+      }
+      {
+        map = ["pager"];
+        key = "G";
+        action = "bottom";
+      }
+      {
+        map = ["index"];
+        key = "G";
+        action = "last-entry";
+      }
+      {
+        map = ["index"];
+        key = "/";
+        action = "limit";
+      }
     ];
 
     macros = [
       # ABNT rotation, macro form for the multi-byte `ç`
-      {map = ["index"]; key = "ç"; action = "<display-message>";}
-      {map = ["pager"]; key = "ç"; action = "<next-page>";}
-      {map = ["browser"]; key = "ç"; action = "<enter>";}
-      {map = ["attach"]; key = "ç"; action = "<view-attach>";}
+      {
+        map = ["index"];
+        key = "ç";
+        action = "<display-message>";
+      }
+      {
+        map = ["pager"];
+        key = "ç";
+        action = "<next-page>";
+      }
+      {
+        map = ["browser"];
+        key = "ç";
+        action = "<enter>";
+      }
+      {
+        map = ["attach"];
+        key = "ç";
+        action = "<view-attach>";
+      }
       # gg aliases the single `g`; reserve it as a no-op per neomutt's
       # bind-warnings advice
-      {map = ["index" "pager"]; key = "g"; action = "noop";}
-      {map = ["index" "pager"]; key = "gg"; action = "<first-entry>";}
+      {
+        map = ["index" "pager"];
+        key = "g";
+        action = "noop";
+      }
+      {
+        map = ["index" "pager"];
+        key = "gg";
+        action = "<first-entry>";
+      }
       # HEY-style screener, mirroring neomd's keys
       {
         map = ["index" "pager"];
