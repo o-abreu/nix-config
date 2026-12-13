@@ -2,6 +2,8 @@
 {
   home.packages = with pkgs; [
     coreutils # GNU Core utilities
+    duf # mount overview / disk usage
+    e2fsprogs # mkfs.ext* and ext filesystem tools
     gdu # disk usage analyzer
     imagemagick # Image manipulation
     pb_cli # Output to a pastebin

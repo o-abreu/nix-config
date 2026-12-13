@@ -63,14 +63,19 @@
     endpoints = {
       authorization = "https://accounts.google.com/o/oauth2/v2/auth";
       token = "https://oauth2.googleapis.com/token";
-      revocation = "https://oauth2.googleapis.com/revoke";
-      scopes = [
-        "https://mail.google.com/"
-        "https://www.googleapis.com/auth/calendar"
-        "https://www.googleapis.com/auth/contacts"
-        "https://www.googleapis.com/auth/tasks"
-      ];
+      # INFO: no `revocation` — ortie 2.1.0 refuses it (only
+      # authorization/device-authorization/token/redirection are accepted);
+      # it only serves `ortie token revoke`, which we do not use. The
+      # upstream README preset targets a newer ortie.
     };
+    # INFO: account-level, not under `endpoints` — ortie refuses a `scopes`
+    # field there ("unknown field", verified against ortie 2.1.0).
+    scopes = [
+      "https://mail.google.com/"
+      "https://www.googleapis.com/auth/calendar"
+      "https://www.googleapis.com/auth/contacts"
+      "https://www.googleapis.com/auth/tasks"
+    ];
     storage = {
       read.command = "cat ${tokenFile} 2>/dev/null || true";
       write.command = "umask 077; cat > ${tokenFile}";
