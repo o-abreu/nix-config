@@ -51,25 +51,20 @@
     )
   );
 
-  # Pimalaya's Google Desktop application (public PKCE client; the secret is
-  # documented upstream in the ortie README's Google section and is not
-  # confidential). Tokens live in the preserved state dir, so neomutt,
-  # himalaya and the scheduled-send jobs can all read them without a keyring.
-  ortieGoogleAccount = {tokenFile}: {
+  ortieGoogleAccount = tokenFile: {
+    # Pimalaya's Google Desktop application (public PKCE client; the secret is
+    # documented upstream in the ortie README's Google section and is not
+    # confidential). Tokens live in the preserved state dir, so neomutt,
+    # himalaya and the scheduled-send jobs can all read them without a keyring.
     client-id = "<google-oauth-client-id>";
     client-secret.raw = "<google-oauth-client-secret>";
+
     extras.access_type = "offline";
     auto-refresh = true;
     endpoints = {
       authorization = "https://accounts.google.com/o/oauth2/v2/auth";
       token = "https://oauth2.googleapis.com/token";
-      # INFO: no `revocation` — ortie 2.1.0 refuses it (only
-      # authorization/device-authorization/token/redirection are accepted);
-      # it only serves `ortie token revoke`, which we do not use. The
-      # upstream README preset targets a newer ortie.
     };
-    # INFO: account-level, not under `endpoints` — ortie refuses a `scopes`
-    # field there ("unknown field", verified against ortie 2.1.0).
     scopes = [
       "https://mail.google.com/"
       "https://www.googleapis.com/auth/calendar"
@@ -83,11 +78,9 @@
   };
 
   ortieConfig = (pkgs.formats.toml {}).generate "ortie-config.toml" {
-    accounts.usp = ortieGoogleAccount {
-      tokenFile = "${ortieStateDir}/usp-token.json";
-    };
-    accounts.grace = ortieGoogleAccount {
-      tokenFile = "${ortieStateDir}/grace-token.json";
+    accounts = {
+      usp = ortieGoogleAccount "${ortieStateDir}/usp-token.json";
+      grace = ortieGoogleAccount "${ortieStateDir}/grace-token.json";
     };
   };
 
