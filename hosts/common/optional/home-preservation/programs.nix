@@ -44,6 +44,12 @@ in {
       ++ optional qalculate.enable ".local/share/qalculate"
       ++ optional tealdeer.enable ".cache/tealdeer"
       ++ optional thunderbird.enable ".thunderbird"
+      ++ optionals neomutt.enable [
+        ".cache/neomutt"
+        ".config/neomutt/lists"
+        ".local/state/mail"
+      ]
+      ++ optional himalaya.enable ".local/state/ortie"
       ++ optionals wezterm.enable [
         ".local/share/wezterm"
         ".cache/wezterm"

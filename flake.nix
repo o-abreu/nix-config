@@ -31,6 +31,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # INFO: himalaya 3.0.0 from upstream. nixpkgs is still on 2.2.1, and only
+    # 3.0.0 ships the `himalaya mcp` stdio server the agents consume
+    # (read-only by default; --allow-write/--allow-send opt in). First build
+    # compiles the crate from source (~193 derivations, no substituters).
+    himalaya.url = "github:pimalaya/himalaya";
+
     wrappers = {
       url = "github:Lassulus/wrappers";
       inputs.nixpkgs.follows = "nixpkgs";
