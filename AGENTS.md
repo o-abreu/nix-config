@@ -33,7 +33,7 @@ nix flake check
 ### Evaluate without Building
 
 ```bash
-nix eval .#nixosConfigurations.argo.config.system.build.toplevel
+nix eval .#nixosConfigurations.pioneer2.config.system.build.toplevel
 ```
 
 ### Update Flake Inputs
@@ -72,17 +72,26 @@ Outstanding work is tracked in `TODO.md` at the repository root.
 
 ```
 .
-├── flake.nix           # Flake entry point
-├── flake-outputs.nix   # Flake outputs definition
-├── hosts/              # NixOS host configurations
-├── home/               # Home Manager configurations
-│   ├── common.nix      # Shared home settings
-│   ├── abreu/          # User-specific home config
+├── flake.nix           # Flake entry point (mkFlake over import-tree ./dendrite)
+├── dendrite/           # Top-level flake-parts modules (dendritic pattern)
+│   ├── base.nix        #   flake systems + dendrite.{nixos,home} aggregates
+│   ├── hosts.nix       #   nixosConfigurations (config.dendrite.nixos by value)
+│   ├── nixos.nix       #   host config; closures inject flake-level values
+│   ├── home-integration.nix  # HM-in-NixOS wiring; extraSpecialArgs = constants
+│   ├── home.nix        #   HM user entry (features, git, mail)
+│   ├── nix-experimental.nix  # nix settings/registry (closure over constants)
+│   ├── packages.nix    #   perSystem packages + easyOverlay overlayAttrs
+│   ├── overlays.nix    #   flake.overlays from overlays/
+│   ├── shells.nix      #   perSystem devShells
+│   └── wrappers.nix    #   binds `wrappers` arg for HM modules
+├── hosts/              # NixOS host modules (features/, common/) — inner eval
+├── home/               # Home Manager configurations — inner eval
+│   ├── abreu/          # User-specific home config (git, mail accounts)
 │   └── features/       # Modular feature sets
 │       ├── desktop-environment/
 │       ├── keymaps/
 │       └── programs/
-├── modules/            # Custom NixOS, HM, and nixvim modules
+├── modules/            # Custom NixOS, HM, and nixvim modules (lower-class)
 │   ├── nixos/          # NixOS modules
 │   ├── home-manager/   # Home Manager modules
 │   └── nixvim/         # Portable nixvim plugin modules
@@ -202,6 +211,31 @@ sops.secrets = lib.genAttrs [
 ] (_: { });
 ```
 
+## Dendritic Pattern
+
+`flake.nix` evaluates **one** top-level configuration:
+`mkFlake { inherit inputs; } (inputs.import-tree ./dendrite)`. Every file in
+`dendrite/` is a top-level (flake-parts class) module, auto-imported.
+
+- **Lower-class modules are values.** NixOS and home-manager modules merge
+  into the `dendrite.nixos` / `dendrite.home` aggregate options
+  (`types.deferredModule`, declared in `dendrite/base.nix`). Contributors
+  assign inner modules from anywhere; `dendrite/hosts.nix` passes
+  `config.dendrite.nixos` **by value** into `nixosSystem`, and
+  `dendrite/home-integration.nix` sets
+  `home-manager.users.abreu` to a closure over `config.dendrite.home`.
+- **No specialArgs pass-thru of computed values.** The lower evals receive
+  only the constants `inputs` (and `system` for HM, needed at import/merge
+  time). Everything computed at the flake level (overlays,
+  experimental-features, HM module values) reaches a lower eval as a
+  **closure** captured by a top-level module.
+- **`tree`** is bound once for the top-level eval (`_module.args.tree` in
+  `base.nix`); lower-class modules use `inputs.import-tree` instead.
+- **Class boundaries**: files under `hosts/` and `home/` are *inner* NixOS /
+  HM modules (eval-local args only: `pkgs`, `config`, `lib`, `inputs`,
+  `persistentPath`, `hmConfig`, ...). Files under `dendrite/` are top-level
+  modules. `pkgs/` and `overlays/` are callPackage-style, not modules.
+
 ## Secrets Management
 
 When adding new API keys or secrets:
@@ -255,33 +289,41 @@ Create a module in `home/features/programs/cli/`:
 
 ### Adding a New Host
 
-1. Create `hosts/hostname/` directory
-2. Add `configuration.nix` and `hardware-configuration.nix`
-3. Register in `flake-outputs.nix`:
+1. Create `hosts/hostname/features/` with `hardware-configuration.nix` and
+   feature modules
+2. Define it as a top-level module in `dendrite/hosts.nix`:
 
    ```nix
-   nixosConfigurations.hostname = lib.nixosSystem {
-     modules = [ ./hosts/hostname ];
-     specialArgs = { inherit inputs outputs experimentalFeatures; };
+   flake.nixosConfigurations.hostname = inputs.nixpkgs.lib.nixosSystem {
+     modules = [ config.dendrite.nixos ];
+     specialArgs = { inherit inputs; };
    };
    ```
 
+   and contribute its config under `dendrite/nixos.nix` (or a sibling
+   `dendrite/<host>.nix`): wrap host-specific settings as an inner NixOS
+   module assigned to `dendrite.nixos`, importing
+   `(inputs.import-tree [ ../hosts/hostname/features ])`. `nixosSystem`
+   modules are the merged aggregate — lower-class files must not need
+   specialArgs beyond the constants.
+
 ### Adding a Custom Module
 
-1. Create module in `modules/nixos/`, `modules/home-manager/`, or `modules/nixvim/`
-2. Export in `default.nix`:
-
-   ```nix
-   {
-     my-module = import ./my-module.nix;
-   }
-   ```
+1. Create the module in `modules/nixos/` or `modules/home-manager/` — files
+   are picked up automatically: `dendrite/nixos.nix` and `dendrite/home.nix`
+   import-tree those directories into the `dendrite.nixos` / `dendrite.home`
+   aggregates. No exporter list to maintain.
+2. `_`-prefix the filename (or directory) to keep a file out of the
+   aggregates (helper files, deliberately-disabled config).
+3. nixvim plugin modules live in `modules/nixvim/` and are imported
+   explicitly by the nixvim feature (`home/features/programs/cli/nixvim/`).
 
 ### Overlay Pattern
 
 Overlays are split into per-concern files in `overlays/` and aggregated by
-`overlays/default.nix`. The `outputs.nix` exposes them as a named set:
-`nixpkgs.overlays = lib.attrValues outputs.overlays;`
+`overlays/default.nix`. The flake exposes them as `flake.overlays`
+(`dendrite/overlays.nix`); the NixOS eval applies them in
+`dendrite/nixos.nix` (easyOverlay's `default` overlay last).
 
 #### Fragment Types
 
