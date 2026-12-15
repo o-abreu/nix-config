@@ -1,7 +1,7 @@
 # INFO: Shared account derivation for the mail feature modules. The
 # underscore prefix keeps import-tree from loading this file as a module —
 # siblings import it explicitly. `config.accounts.email.accounts` (declared
-# in `home/abreu/_mail.nix`) is the single source of truth: adding an account
+# in `home/abreu/_mail/accounts/`) is the single source of truth: adding an account
 # there extends the screener sweep, the From→account mapping and `alternates`
 # without edits in this directory.
 {

@@ -49,7 +49,7 @@ in {
         ".config/neomutt/lists"
         ".local/state/mail"
       ]
-      ++ optional himalaya.enable ".local/state/ortie"
+      ++ optional ortie.enable ".local/state/ortie"
       ++ optionals wezterm.enable [
         ".local/share/wezterm"
         ".cache/wezterm"

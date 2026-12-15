@@ -2,6 +2,7 @@
   inputs,
   outputs,
   config,
+  tree,
   ...
 }: {
   imports = with inputs;
@@ -9,9 +10,9 @@
       sops-nix.homeModules.sops
       vortriz-nur.homeModules.zotero
 
-      (import-tree [../../features])
+      (tree [../../features])
       ../_git.nix
-      ../_mail.nix
+      ../_mail
     ]
     # Custom modules
     ++ (builtins.attrValues outputs.modules.homeManager);

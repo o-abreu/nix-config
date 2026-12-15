@@ -4,6 +4,7 @@
   lib,
   outputs,
   pkgs,
+  tree,
   ...
 }: let
   username = "abreu";
@@ -17,7 +18,7 @@ in {
 
   imports = with inputs; [
     home-manager.nixosModules.default
-    (import-tree [
+    (tree [
       ../global
       ../optional
     ])
@@ -70,6 +71,11 @@ in {
     extraSpecialArgs = {
       inherit inputs outputs flakePath;
       system = pkgs.stdenv.hostPlatform.system;
+
+      # INFO: Same `tree` binding as the NixOS `specialArgs` in outputs.nix —
+      # HM user modules are a separate module system and receive their args
+      # from here, so the two bindings must stay in sync.
+      tree = inputs.import-tree;
     };
     sharedModules = [
       (

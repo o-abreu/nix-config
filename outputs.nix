@@ -68,6 +68,12 @@ in
     specialArgs = {
       inherit inputs experimentalFeatures;
       outputs = self;
+
+      # INFO: `tree` is import-tree's own name; binding it once here delivers
+      # it to every module in the eval (NixOS and home-manager alike, via the
+      # specialArgs inheritance), so callers write `(tree [ ./dir ])` instead
+      # of `with inputs; (import-tree [ ./dir ])` or a local `let tree = ...`.
+      tree = inputs.import-tree;
     };
   };
 }

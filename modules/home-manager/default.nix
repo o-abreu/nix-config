@@ -8,6 +8,7 @@ in
   speech-dispatcher = tree [ ./speech-dispatcher ];
   mutability = tree [ ./mutability ];
   opencode = tree [ ./opencode ];
+  ortie = tree [ ./ortie ];
   presenterm = tree [ ./presenterm ];
   ssh-agent = tree [ ./ssh-agent ];
   stylix = tree [ ./stylix ];

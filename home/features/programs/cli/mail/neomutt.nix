@@ -1,6 +1,6 @@
 # INFO: The neomutt client: global configuration and mailcap. Per-account
 # settings (OAuth refresh commands, special folders, archive macros) live
-# with the accounts in `home/abreu/_mail.nix`; the keybinds in
+# with the accounts in `home/abreu/_mail/accounts/`; the keybinds in
 # `features/keymaps/{abnt2,common}/neomutt*`. The `alternates` list derives
 # from the account declaration (via `./_accounts.nix`), so replies go out
 # from the address the mail arrived at without a second list to maintain.

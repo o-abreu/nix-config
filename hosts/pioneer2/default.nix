@@ -4,6 +4,7 @@
   config,
   lib,
   pkgs,
+  tree,
   ...
 }:
 {
@@ -16,7 +17,7 @@
       preservation.nixosModules.default # Impermanence module
       nix-index-database.nixosModules.nix-index # Access to "comma" tool
 
-      (import-tree [
+      (tree [
         ./features
         ../common/users
       ])
