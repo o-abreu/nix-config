@@ -1,9 +1,13 @@
 {
   config,
-  flakePath,
   lib,
   ...
 }:
+let
+  # INFO: The flake checkout path, formerly an `extraSpecialArgs.flakePath`
+  # pass-thru (removed with the dendritic migration).
+  flakePath = "${config.home.homeDirectory}/.config/nix-config";
+in
 {
   programs.nixvim =
     let

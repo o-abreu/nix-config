@@ -1,7 +1,6 @@
 {
   inputs,
   lib,
-  outputs,
   ...
 }: {
   imports = [inputs.nixvim.homeModules.nixvim];
@@ -17,7 +16,9 @@
       viAlias = true;
 
       # INFO: Plugin modules authored for this flake (see `modules/nixvim/`).
-      imports = builtins.attrValues outputs.nixvimModules;
+      # Imported by path instead of through a `flake.nixvimModules` output:
+      # one list, no `outputs` pass-thru arg.
+      imports = builtins.attrValues ((import ../../../../../modules/nixvim) { });
     };
   };
   xdg.configFile = {

@@ -2,7 +2,7 @@
   config,
   lib,
   pkgs,
-  wrappers ? throw "services.speech-dispatcher.piper: missing the `wrappers` module argument (import flake.modules.homeManager.\"speech-dispatcher\")",
+  wrappers ? throw "services.speech-dispatcher.piper: missing the `wrappers` module argument (import dendrite/wrappers.nix)",
   ...
 }: let
   # INFO: Speech Dispatcher has no Piper support built in. This module wires a

@@ -4,11 +4,14 @@
 {
   inputs,
   lib,
-  flakePath,
   config,
   ...
 }:
 let
+  # INFO: The flake checkout path, formerly an `extraSpecialArgs.flakePath`
+  # pass-thru (removed with the dendritic migration).
+  flakePath = "${config.home.homeDirectory}/.config/nix-config";
+
   # Gather fragments for a given scope ("nixos" | "home-manager") across all entries.
   # field: "attr" (inputs-attrset lines) or "mod" (module list lines)
   mkLines =

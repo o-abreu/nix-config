@@ -2,7 +2,7 @@
   config,
   lib,
   pkgs,
-  wrappers ? throw "programs.wfrc: missing the `wrappers` module argument (import flake.modules.homeManager.wrappers)",
+  wrappers ? throw "programs.wfrc: missing the `wrappers` module argument (import dendrite/wrappers.nix)",
   ...
 }: let
   cfg = config.programs.wfrc;
