@@ -74,16 +74,17 @@ Outstanding work is tracked in `TODO.md` at the repository root.
 .
 ├── flake.nix           # Flake entry point (mkFlake over import-tree ./dendrite)
 ├── dendrite/           # Top-level flake-parts modules (dendritic pattern)
-│   ├── base.nix        #   flake systems + dendrite.{nixos,home} aggregates
+│   ├── base.nix        #   flake systems + dendrite.{nixos,home,users} aggregates
 │   ├── hosts.nix       #   nixosConfigurations (config.dendrite.nixos by value)
 │   ├── nixos.nix       #   host config; closures inject flake-level values
-│   ├── home-integration.nix  # HM-in-NixOS wiring; extraSpecialArgs = constants
-│   ├── home.nix        #   HM user entry (features, git, mail)
+│   ├── home-integration.nix  # generic HM-in-NixOS wiring (loops dendrite.users)
+│   ├── users.nix       #   dendrite.users.<name> option (account declarations)
+│   ├── users/          #   one file per user (abreu.nix: account + HM entry)
+│   ├── home.nix        #   shared HM feature aggregate (features, modules)
 │   ├── nix-experimental.nix  # nix settings/registry (closure over constants)
 │   ├── packages.nix    #   perSystem packages + easyOverlay overlayAttrs
 │   ├── overlays.nix    #   flake.overlays from overlays/
-│   ├── shells.nix      #   perSystem devShells
-│   └── wrappers.nix    #   binds `wrappers` arg for HM modules
+│   └── shells.nix      #   perSystem devShells
 ├── hosts/              # NixOS host modules (features/, common/) — inner eval
 ├── home/               # Home Manager configurations — inner eval
 │   ├── abreu/          # User-specific home config (git, mail accounts)
@@ -219,11 +220,19 @@ sops.secrets = lib.genAttrs [
 
 - **Lower-class modules are values.** NixOS and home-manager modules merge
   into the `dendrite.nixos` / `dendrite.home` aggregate options
-  (`types.deferredModule`, declared in `dendrite/base.nix`). Contributors
-  assign inner modules from anywhere; `dendrite/hosts.nix` passes
-  `config.dendrite.nixos` **by value** into `nixosSystem`, and
-  `dendrite/home-integration.nix` sets
-  `home-manager.users.abreu` to a closure over `config.dendrite.home`.
+  (`types.deferredModule`, declared in `dendrite/base.nix` and
+  `dendrite/users.nix`). Contributors assign inner modules from anywhere;
+  `dendrite/hosts.nix` passes `config.dendrite.nixos` **by value** into
+  `nixosSystem`, and `dendrite/home-integration.nix` loops
+  `config.dendrite.users` into `home-manager.users.*` (each user's module
+  value is a closure over the top-level config).
+- **Users are declared, not hardcoded.** Add an account by creating
+  `dendrite/users/<name>.nix`: it fills `dendrite.users.<name>` (uid,
+  groups, `passwordSecret`, `autoLogin`) and defines the account's
+  `module`, which imports the shared `dendrite.home` aggregate plus
+  account-specific HM modules. `dendrite/home-integration.nix` contains no
+  username; it also binds `_module.args.hmConfigs` (per-user HM configs)
+  for inner NixOS consumers like home-preservation, which loops over them.
 - **No specialArgs pass-thru of computed values.** The lower evals receive
   only the constants `inputs` (and `system` for HM, needed at import/merge
   time). Everything computed at the flake level (overlays,
@@ -233,7 +242,7 @@ sops.secrets = lib.genAttrs [
   `base.nix`); lower-class modules use `inputs.import-tree` instead.
 - **Class boundaries**: files under `hosts/` and `home/` are *inner* NixOS /
   HM modules (eval-local args only: `pkgs`, `config`, `lib`, `inputs`,
-  `persistentPath`, `hmConfig`, ...). Files under `dendrite/` are top-level
+  `persistentPath`, `hmConfigs`, ...). Files under `dendrite/` are top-level
   modules. `pkgs/` and `overlays/` are callPackage-style, not modules.
 
 ## Secrets Management
