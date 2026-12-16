@@ -74,9 +74,10 @@ Outstanding work is tracked in `TODO.md` at the repository root.
 .
 ├── flake.nix           # Flake entry point (mkFlake over import-tree ./dendrite)
 ├── dendrite/           # Top-level flake-parts modules (dendritic pattern)
-│   ├── base.nix        #   flake systems + dendrite.{nixos,home,users} aggregates
-│   ├── hosts.nix       #   nixosConfigurations (config.dendrite.nixos by value)
-│   ├── nixos.nix       #   host config; closures inject flake-level values
+│   ├── base.nix        #   flake systems + dendrite.{nixos,home,users,hosts} opts
+│   ├── hosts.nix       #   dendrite.hosts.<name> option + nixosConfigurations loop
+│   ├── hosts/          #   one file per host (pioneer2.nix: host declaration)
+│   ├── nixos.nix       #   shared NixOS aggregate (overlays, common tree)
 │   ├── home-integration.nix  # generic HM-in-NixOS wiring (loops dendrite.users)
 │   ├── users.nix       #   dendrite.users.<name> option (account declarations)
 │   ├── users/          #   one file per user (abreu.nix: account + HM entry)
@@ -226,13 +227,18 @@ sops.secrets = lib.genAttrs [
   `nixosSystem`, and `dendrite/home-integration.nix` loops
   `config.dendrite.users` into `home-manager.users.*` (each user's module
   value is a closure over the top-level config).
-- **Users are declared, not hardcoded.** Add an account by creating
+- **Users and hosts are declared, not hardcoded.** Add a user by creating
   `dendrite/users/<name>.nix`: it fills `dendrite.users.<name>` (uid,
   groups, `passwordSecret`, `autoLogin`) and defines the account's
   `module`, which imports the shared `dendrite.home` aggregate plus
-  account-specific HM modules. `dendrite/home-integration.nix` contains no
-  username; it also binds `_module.args.hmConfigs` (per-user HM configs)
-  for inner NixOS consumers like home-preservation, which loops over them.
+  account-specific HM modules. Add a host by creating
+  `dendrite/hosts/<name>.nix`: it fills `dendrite.hosts.<name>.module`
+  (host-specific NixOS settings + its `hosts/<name>/features` tree);
+  `dendrite/hosts.nix` loops the map into `flake.nixosConfigurations`.
+  `dendrite/home-integration.nix` contains no username;
+  `dendrite/nixos.nix` no hostname. `home-integration` binds
+  `_module.args.hmConfigs` (per-user HM configs) for inner NixOS
+  consumers like home-preservation, which loops over them.
 - **No specialArgs pass-thru of computed values.** The lower evals receive
   only the constants `inputs` (and `system` for HM, needed at import/merge
   time). Everything computed at the flake level (overlays,
@@ -300,21 +306,26 @@ Create a module in `home/features/programs/cli/`:
 
 1. Create `hosts/hostname/features/` with `hardware-configuration.nix` and
    feature modules
-2. Define it as a top-level module in `dendrite/hosts.nix`:
+2. Create `dendrite/hosts/hostname.nix` — picked up automatically, no list
+   to edit:
 
    ```nix
-   flake.nixosConfigurations.hostname = inputs.nixpkgs.lib.nixosSystem {
-     modules = [ config.dendrite.nixos ];
-     specialArgs = { inherit inputs; };
-   };
+   {
+     inputs, ...
+   }: {
+     dendrite.hosts.hostname.module = { config, lib, pkgs, inputs, ... }: {
+       imports = [ (inputs.import-tree [ ../../hosts/hostname/features ]) ];
+       _module.args.persistentPath = "/persistent";
+       # host-specific settings (networking, boot, secrets, ...)
+     };
+   }
    ```
 
-   and contribute its config under `dendrite/nixos.nix` (or a sibling
-   `dendrite/<host>.nix`): wrap host-specific settings as an inner NixOS
-   module assigned to `dendrite.nixos`, importing
-   `(inputs.import-tree [ ../hosts/hostname/features ])`. `nixosSystem`
-   modules are the merged aggregate — lower-class files must not need
-   specialArgs beyond the constants.
+   The host name comes from the attribute; `dendrite/hosts.nix` turns the
+   map into `flake.nixosConfigurations`. Shared NixOS configuration (sops,
+   preservation, comma, overlays, `hosts/common`, `modules/nixos`) applies
+   to every host through the `dendrite.nixos` aggregate (`dendrite/nixos.nix`)
+   — only host-specific settings belong in the declaration.
 
 ### Adding a Custom Module
 
