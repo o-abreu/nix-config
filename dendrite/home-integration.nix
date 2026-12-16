@@ -1,21 +1,25 @@
-# INFO: Bridges the two module classes: wires the aggregated
-#       `config.dendrite.home` into the NixOS eval as
-#       `home-manager.users.abreu` (a closure over the top-level value — the
-#       inner NixOS module cannot read the top-level config itself), and
-#       carries the NixOS-side user/system settings that used to live in
-#       `hosts/common/users/abreu.nix`.
+# INFO: Bridges the two module classes — generic plumbing only, no username
+#       in sight. Per-user declarations live in `dendrite/users/<name>.nix`
+#       (the `dendrite.users` option); this module turns that set into
+#       `home-manager.users.*` (closure over the top-level value — the inner
+#       NixOS module cannot read the top-level config itself) and generic
+#       `users.users.*` account records.
 {
   inputs,
   config,
+  lib,
   ...
 }: let
-  username = "abreu";
-  relativeFlakePath = ".config/nix-config";
-  flakePath = "/home/${username}/${relativeFlakePath}";
+  # INFO: Top-level values closed over into the inner NixOS module.
+  users = config.dendrite.users;
 
-  # INFO: The aggregated home-manager module, evaluated by the top-level
-  #       config and injected into the NixOS eval as a module value.
-  homeModule = config.dendrite.home;
+  # INFO: First (by attribute name) user with `autoLogin` wins.
+  autoLoginUser = let
+    autoLoginPairs = lib.filter (p: p.value.autoLogin) (lib.mapAttrsToList lib.nameValuePair users);
+  in
+    if autoLoginPairs == []
+    then null
+    else builtins.head autoLoginPairs;
 in {
   dendrite.nixos = {
     config,
@@ -27,8 +31,13 @@ in {
     imports = [inputs.home-manager.nixosModules.default];
 
     _module.args = {
-      inherit relativeFlakePath;
-      hmConfig = config.home-manager.users.${username};
+      # INFO: The flake checkout path relative to any user's home (single
+      #       convention); consumed by home-preservation and the like.
+      relativeFlakePath = ".config/nix-config";
+
+      # INFO: Per-user HM configs, keyed by username. Consumers that need
+      #       one account's settings (preservation loops over all of them).
+      hmConfigs = config.home-manager.users;
     };
 
     home-manager = {
@@ -46,56 +55,42 @@ in {
         system = pkgs.stdenv.hostPlatform.system;
       };
 
+      # INFO: Applied to every user's eval. The overlays ride in at
+      #       mkOrder 900 so HM evaluates its own nixpkgs against the
+      #       system's overlays without overriding user-level ones.
       sharedModules = [
         (
           {osConfig, ...}: {
             nixpkgs.overlays = lib.mkOrder 900 osConfig.nixpkgs.overlays;
           }
         )
+        # INFO: Binds the `wrappers` module argument for every user's eval
+        #       (consumed by wfrc, speech-dispatcher, presenterm, opencode).
+        {_module.args.wrappers = inputs.wrappers.lib;}
       ];
 
-      users.${username} = homeModule;
+      users = lib.mapAttrs (_: u: u.module) users;
     };
 
-    programs = {
-      nh = {
-        enable = true;
-        flake = flakePath;
-      };
-      fish = {
-        enable = true;
-        shellAbbrs = {
-          nos = "sudo -v && nh os switch -- --show-trace";
-          nu = "sudo -v && nix flake update";
-        };
-      };
-    };
+    users.users =
+      lib.mapAttrs (name: u: {
+        inherit (u) uid description extraGroups;
+        isNormalUser = true;
+        shell = config.programs.fish.package;
 
-    # Extends sudo credential cache to 6 hours, so that "sudo -v" at the start of the update command can last through the entire build time, even if it is very long.
-    security.sudo.extraConfig = "Defaults timestamp_timeout=360";
+        # INFO: The home-manager CLI tool. Not for system updates in a NixOS
+        #       setting, but useful to read documentation
+        #       (`man home-configuration.nix`) and inspect the current
+        #       generation.
+        packages = [pkgs.sops];
 
-    users.users.${username} = {
-      uid = 1000;
-      shell = config.programs.fish.package;
-      isNormalUser = true;
-      description = "Abreu";
-      extraGroups = [
-        "networkmanager"
-        "wheel"
-        "video"
-      ];
+        hashedPasswordFile = config.sops.secrets.${u.passwordSecret}.path;
+      })
+      users;
 
-      # INFO: The following line explicitly installs the home-manager CLI tool.
-      # Even though it should not be used for system updates in a NixOS settings,
-      # it is still useful to read documentation (`man home-configuration.nix`) and
-      # the inspection of the current generation.
-      packages = [pkgs.sops];
-      hashedPasswordFile = config.sops.secrets.rootPassword.path;
-    };
-
-    services.displayManager.autoLogin = {
+    services.displayManager.autoLogin = lib.mkIf (autoLoginUser != null) {
       enable = true;
-      user = username;
+      user = autoLoginUser.name;
     };
   };
 }
