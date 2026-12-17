@@ -23,8 +23,9 @@ in {
     + "\n";
 
   home.packages = [
-    # INFO: jq rides along for ad-hoc envelope queries; the scripts carry
-    #       their own via runtimeInputs.
+    # INFO: jq for interactive one-off queries against himalaya's JSON
+    #       output (envelopes, mailboxes, …); each mail script carries its
+    #       own private copy via runtimeInputs.
     pkgs.jq
   ];
 }
