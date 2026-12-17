@@ -2,7 +2,7 @@
 #       `home/_features/keymaps/common/neomutt.nix` (screener keys, compose
 #       attachment picker, send-later). System-level packages on purpose:
 #       they resolve the account set at RUNTIME from
-#       `~/.config/neomutt/accounts.tsv` (From-address → himalaya account
+#       `~/.config/mail/accounts.tsv` (From-address → himalaya account
 #       name, generated per user by
 #       `home/_features/programs/cli/mail/scripts.nix` next to the
 #       screener's list files), so one build serves every user of the mail
@@ -58,7 +58,7 @@
     text = ''
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"
       lists="$config_dir/neomutt/lists"
-      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/neomutt/accounts.tsv}"
+      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/mail/accounts.tsv}"
       page_size="''${1:-25}"
       toscreen=false
       [ "''${2:-}" = "--toscreen" ] && toscreen=true
@@ -159,7 +159,7 @@
     ];
     text = ''
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"
-      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/neomutt/accounts.tsv}"
+      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/mail/accounts.tsv}"
       file="''${1:?usage: mail-send <message.eml>}"
       [ -s "$file" ] || { echo "mail-send: $file is empty" >&2; exit 1; }
       [ -f "$tsv" ] || { echo "mail-send: account TSV missing at $tsv" >&2; exit 1; }
@@ -185,7 +185,7 @@
     ];
     text = ''
       config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}"
-      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/neomutt/accounts.tsv}"
+      tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/mail/accounts.tsv}"
       outbox="$HOME/.local/state/mail/outbox"
       pending="$outbox/pending.eml"
 

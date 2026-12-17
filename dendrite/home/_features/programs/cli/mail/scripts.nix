@@ -16,7 +16,7 @@
 }: let
   accounts = import ./_accounts.nix {inherit config lib pkgs;};
 in {
-  xdg.configFile."neomutt/accounts.tsv".text =
+  xdg.configFile."mail/accounts.tsv".text =
     lib.concatStringsSep "\n"
     (lib.mapAttrsToList (name: a: "${name}\t${a.address}")
       accounts.himalayaAccounts)

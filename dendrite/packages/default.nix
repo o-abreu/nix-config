@@ -24,7 +24,7 @@
         himalaya = callPackage ./_himalaya {inherit inputs;};
         # INFO: The mail workflow scripts (mail-screen/-list, mail-schedule,
         # mail-send, mail-picker): user-agnostic — accounts resolve at runtime
-        # from `~/.config/neomutt/accounts.tsv`, generated per user by
+        # from `~/.config/mail/accounts.tsv`, generated per user by
         # `home/_features/programs/cli/mail/scripts.nix`.
         inherit
           (callPackage ./_mail-scripts {})
