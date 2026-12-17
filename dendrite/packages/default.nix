@@ -22,6 +22,18 @@
         # INFO: himalaya pinned to upstream 3.0.0 for `himalaya mcp` and the 3.x CLI
         # grammar; see the package's own header for the rationale and build cost.
         himalaya = callPackage ./_himalaya {inherit inputs;};
+        # INFO: The mail workflow scripts (mail-screen/-list, mail-schedule,
+        # mail-send, mail-picker): user-agnostic — accounts resolve at runtime
+        # from `~/.config/neomutt/accounts.tsv`, generated per user by
+        # `home/_features/programs/cli/mail/scripts.nix`.
+        inherit
+          (callPackage ./_mail-scripts {})
+          mail-picker
+          mail-screen
+          mail-screen-list
+          mail-schedule
+          mail-send
+          ;
         # INFO: `zotero-cli` + `zotero-mcp` from github:54yyyu/zotero-mcp (uv2nix).
         # The bundled `zotero-cli` skill is vendored by tools/zotero.
         zotero-mcp = callPackage ./_zotero-mcp {inherit inputs;};

@@ -2,8 +2,10 @@
 # HEY-style screener keys mirror neomd's (`I`/`O`/`F`/`P`/`$`, `S` for a full
 # pass); the compose macros cover markdown -> multipart (neomutt's official
 # pandoc recipe), the yazi attachment picker, and send-later via `at`. The
-# scripts they invoke live in `features/programs/cli/mail/` and resolve via
-# PATH; the ABNT2 rotation lives in `keymaps/abnt2/neomutt/movement.nix`.
+# scripts they invoke are system packages in
+# `dendrite/packages/_mail-scripts/` (installed by
+# `features/programs/cli/mail/scripts.nix`) and resolve via PATH; the ABNT2
+# rotation lives in `keymaps/abnt2/neomutt/movement.nix`.
 {
   ...
 }: {

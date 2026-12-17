@@ -14,14 +14,4 @@
   neomuttAccounts = lib.filterAttrs (_: a: a.neomutt.enable) config.accounts.email.accounts;
 in {
   inherit himalayaAccounts neomuttAccounts;
-
-  names = builtins.attrNames himalayaAccounts;
-
-  # From-address → himalaya account name mapping for `mail-send` and
-  # `mail-schedule` (see send-later.nix).
-  tsv = pkgs.writeText "mail-accounts.tsv" (
-    lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (name: a: "${name}\t${a.address}") himalayaAccounts
-    )
-  );
 }
