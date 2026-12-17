@@ -51,10 +51,10 @@
       extraConfig = ''
         # OAuth2 via the shared ortie token provider
         set imap_user = 'inessentialgrace@gmail.com'
-        set imap_authenticators = 'xoauth2'
+        set imap_authenticators = 'oauthbearer:xoauth2'
         set imap_oauth_refresh_command = 'ortie token show -a grace'
         set smtp_user = 'inessentialgrace@gmail.com'
-        set smtp_authenticators = 'xoauth2'
+        set smtp_authenticators = 'oauthbearer:xoauth2'
         set smtp_oauth_refresh_command = 'ortie token show -a grace'
         unset imap_pass
         unset smtp_pass

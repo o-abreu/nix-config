@@ -63,10 +63,10 @@
       extraConfig = ''
         # OAuth2 via the shared ortie token provider
         set imap_user = 'de_abreu@usp.br'
-        set imap_authenticators = 'xoauth2'
+        set imap_authenticators = 'oauthbearer:xoauth2'
         set imap_oauth_refresh_command = 'ortie token show -a usp'
         set smtp_user = 'de_abreu@usp.br'
-        set smtp_authenticators = 'xoauth2'
+        set smtp_authenticators = 'oauthbearer:xoauth2'
         set smtp_oauth_refresh_command = 'ortie token show -a usp'
         unset imap_pass
         unset smtp_pass
