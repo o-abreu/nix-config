@@ -14,7 +14,6 @@
 in {
   programs.neomutt = {
     enable = true;
-    editor = "nvim";
     unmailboxes = true;
     checkStatsInterval = 90;
 
@@ -40,11 +39,11 @@ in {
       # Screener pass on every mail check (reactive; unknown senders stay in
       # the INBOX unless mail-screen runs with --toscreen)
       set timeout = 60
-      timeout-hook "${pkgs.mail-screen}/bin/mail-screen 25 >/dev/null 2>&1"
+      timeout-hook "${lib.getExe pkgs.mail-screen} 25 >/dev/null 2>&1"
     '';
   };
 
   xdg.configFile."neomutt/mailcap".text = ''
-    text/html; ${pkgs.lynx}/bin/lynx -dump -number_links -width ''${COLUMNS:-80} %s; nametemplate=%s.html; copiousoutput
+    text/html; ${lib.getExe pkgs.lynx} -dump -number_links -width ''${COLUMNS:-80} %s; nametemplate=%s.html; copiousoutput
   '';
 }
