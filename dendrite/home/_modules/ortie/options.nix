@@ -39,12 +39,11 @@ with lib; {
 
               scopes = mkOption {
                 type = types.listOf types.str;
-                default = [
-                  "https://mail.google.com/"
-                  "https://www.googleapis.com/auth/calendar"
-                  "https://www.googleapis.com/auth/contacts"
-                  "https://www.googleapis.com/auth/tasks"
-                ];
+                # INFO: mail only by default — the smallest set the neomutt/
+                # himalaya stack needs, and the one the Workspace account's
+                # admin already permits. Re-add calendar/contacts/tasks
+                # per-account here if a consumer ever needs them.
+                default = ["https://mail.google.com/"];
                 description = "OAuth 2.0 scopes granted to the access token.";
               };
             };

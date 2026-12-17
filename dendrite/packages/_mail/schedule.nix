@@ -32,6 +32,9 @@ pkgs.writeShellApplication {
     tsv="''${MAIL_ACCOUNTS_TSV:-$config_dir/mail/accounts.tsv}"
     outbox="$HOME/.local/state/mail/outbox"
     pending="$outbox/pending.eml"
+    # INFO: preservation creates ~/.local/state/mail only at boot; a fresh
+    # switch without a reboot would otherwise leave the outbox missing.
+    mkdir -p "$outbox"
 
     printf 'Send later (+2h/+30m/+1d/17:30/tomorrow/…): '
     read -r when
