@@ -27,7 +27,7 @@
         # from `~/.config/mail/accounts.tsv`, generated per user by
         # `home/_features/programs/cli/mail/scripts.nix`.
         inherit
-          (callPackage ./_mail-scripts {})
+          (callPackage ./_mail {})
           mail-picker
           mail-screen
           mail-screen-list

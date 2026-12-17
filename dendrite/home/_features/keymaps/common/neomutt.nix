@@ -3,7 +3,7 @@
 # pass); the compose macros cover markdown -> multipart (neomutt's official
 # pandoc recipe), the yazi attachment picker, and send-later via `at`. The
 # scripts they invoke are system packages in
-# `dendrite/packages/_mail-scripts/`, referenced inline by store path (not
+# `dendrite/packages/_mail/`, referenced inline by store path (not
 # installed on PATH — see `features/programs/cli/mail/scripts.nix`); the
 # ABNT2 rotation lives in `keymaps/abnt2/neomutt/movement.nix`.
 {

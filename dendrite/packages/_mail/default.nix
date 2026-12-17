@@ -9,16 +9,10 @@
 #       feature — build-time account interpolation would bake a single
 #       user's accounts into a shared package. Override the TSV location
 #       with MAIL_ACCOUNTS_TSV.
-{
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   mailPicker = pkgs.writeShellApplication {
     name = "mail-picker";
-    runtimeInputs = [
-      pkgs.yazi
-      pkgs.coreutils
-    ];
+    runtimeInputs = [pkgs.yazi pkgs.coreutils];
     text = ''
       rc="/tmp/mail-attach.rc"
       chooser="$(mktemp)"
