@@ -20,7 +20,11 @@ in {
 
     settings.mailcap_path = "'${config.xdg.configHome}/neomutt/mailcap'";
 
-    extraConfig = ''
+    extraConfig = let
+      addresses =
+        lib.attrValues accounts.neomuttAccounts
+        |> lib.concatMapStringsSep " " (a: ''"${a.address}"'');
+    in ''
       # Render HTML in the pager with numbered links; remote images are never
       # fetched, so tracking (spy) pixels never fire.
       # NOTE: the installed neomutt (20260616) still spells these commands
@@ -30,7 +34,7 @@ in {
       alternative_order text/plain text/html
 
       # Replies go out from the address the mail arrived at
-      alternates ${lib.concatMapStringsSep " " (a: ''"${a.address}"'') (lib.attrValues accounts.neomuttAccounts)}
+      alternates ${addresses}
       set reverse_name = yes
 
       # Screener pass on every mail check (reactive; unknown senders stay in
@@ -43,8 +47,4 @@ in {
   xdg.configFile."neomutt/mailcap".text = ''
     text/html; ${pkgs.lynx}/bin/lynx -dump -number_links -width ''${COLUMNS:-80} %s; nametemplate=%s.html; copiousoutput
   '';
-
-  # Runtime dependency of the compose `Y` macro (markdown -> HTML) in
-  # `keymaps/common/neomutt.nix`.
-  home.packages = [pkgs.pandoc];
 }

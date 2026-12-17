@@ -56,7 +56,7 @@
     {
       map = ["compose"];
       key = "Y";
-      action = "<first-entry><enter-command>set wait_key=no<enter><pipe-entry>pandoc -o /tmp/neomutt-alternative.html<enter><attach-file>/tmp/neomutt-alternative.html<enter><toggle-unlink><toggle-disposition><tag-entry><first-entry><tag-entry><group-alternatives><enter-command>set wait_key=yes<enter><send-message>";
+      action = "<first-entry><enter-command>set wait_key=no<enter><pipe-entry>${pkgs.pandoc}/bin/pandoc -o /tmp/neomutt-alternative.html<enter><attach-file>/tmp/neomutt-alternative.html<enter><toggle-unlink><toggle-disposition><tag-entry><first-entry><tag-entry><group-alternatives><enter-command>set wait_key=yes<enter><send-message>";
     }
     {
       map = ["compose"];
