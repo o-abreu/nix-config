@@ -14,10 +14,12 @@
   # the "secret" is an identifier, not an authenticator (RFC 8252).
   # CAVEAT: Mozilla rotates these credentials occasionally — when auth starts
   # failing with `invalid_client` after a Thunderbird update, re-fetch the
-  # pair from that file and bump it here.
+  # pair from that file and bump the two sops secrets below.
   googlePreset = account: {
-    client-id = "REDACTED-GOOGLE-CLIENT-ID";
-    client-secret.raw = "REDACTED-GOOGLE-CLIENT-SECRET";
+    # INFO: rendered at activation from sops (`placeholder` markers inside the
+    # template below); the values never reach the repository.
+    client-id = config.sops.placeholder."mail/google-client-id";
+    client-secret.raw = config.sops.placeholder."mail/google-client-secret";
 
     extras.access_type = "offline";
     auto-refresh = true;
@@ -53,8 +55,17 @@ in {
   config = lib.mkIf cfg.enable {
     home.packages = [cfg.package];
 
-    xdg.configFile."ortie/config.toml" = lib.mkIf (finalSettings != {}) {
-      source = (pkgs.formats.toml {}).generate "ortie-config.toml" finalSettings;
+    # Rendered into `sops.templates."ortie-config.toml"` below at activation.
+    sops.secrets."mail/google-client-id" = {};
+    sops.secrets."mail/google-client-secret" = {};
+
+    # The whole ortie config is a sops template: the generated TOML (from
+    # `googlePreset`, with the client pair as sops placeholders) is
+    # substituted at activation. `path` keeps ortie's default lookup
+    # location; mode 0400 (default).
+    sops.templates."ortie-config.toml" = lib.mkIf (finalSettings != {}) {
+      file = (pkgs.formats.toml {}).generate "ortie-config.toml" finalSettings;
+      path = "${config.xdg.configHome}/ortie/config.toml";
     };
   };
 }
