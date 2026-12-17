@@ -34,11 +34,7 @@ in {
     }: {
       imports = [
         ./_git.nix
-        # INFO: The neomutt/himalaya stack (./_mail, the cli/mail feature tree,
-        #       the neomutt keymaps, the ortie module and the pinned himalaya
-        #       package) is deferred in git stash "mail: defer neomutt+himalaya
-        #       stack…" until after the dendritic switch — the Disroot sops
-        #       secret (TODO: Mail migration) is still missing.
+        ./_mail
         home
         inputs.sops-nix.homeModules.sops
         inputs.vortriz-nur.homeModules.zotero

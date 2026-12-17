@@ -21,8 +21,7 @@
         asta = callPackage ./_asta {inherit inputs;};
         # INFO: himalaya pinned to upstream 3.0.0 for `himalaya mcp` and the 3.x CLI
         # grammar; see the package's own header for the rationale and build cost.
-        # DEFERRED: stashed with the neomutt/himalaya stack until after the
-        # dendritic switch (stash "mail: defer neomutt+himalaya stack…").
+        himalaya = callPackage ./_himalaya {inherit inputs;};
         # INFO: `zotero-cli` + `zotero-mcp` from github:54yyyu/zotero-mcp (uv2nix).
         # The bundled `zotero-cli` skill is vendored by tools/zotero.
         zotero-mcp = callPackage ./_zotero-mcp {inherit inputs;};

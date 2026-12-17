@@ -56,10 +56,7 @@
                   ".config/neomutt/lists"
                   ".local/state/mail"
                 ]
-                # INFO: ortie module deferred with the mail stack — guarded so
-                #       the option's absence doesn't break this module.
-                ++ optional (hmConfig.programs.ortie.enable or false)
-                  ".local/state/ortie"
+                ++ optional ortie.enable ".local/state/ortie"
                 ++ optionals wezterm.enable [
                   ".local/share/wezterm"
                   ".cache/wezterm"
