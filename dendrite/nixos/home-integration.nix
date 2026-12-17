@@ -58,13 +58,15 @@ in {
 
       # INFO: Mirrors the NixOS `specialArgs` in ../hosts/default.nix — the
       #       HM user eval is a separate module system and receives its args
-      #       here. Pass-thru stays limited to constants (`inputs`, `system`
-      #       — the latter needed by imports that pick per-system modules at
-      #       merge time, e.g. nix-yazi-plugins' legacyPackages); computed
-      #       values are shared via closures in top-level modules instead.
+      #       here. Pass-thru stays limited to constants (`inputs`,
+      #       `hostSystem` — the latter needed by imports that pick
+      #       per-system modules at merge time, e.g. nix-yazi-plugins'
+      #       legacyPackages; named `hostSystem`, not `system`, to avoid
+      #       HM's deprecated-arg warning); computed values are shared via
+      #       closures in top-level modules instead.
       extraSpecialArgs = {
         inherit inputs;
-        system = pkgs.stdenv.hostPlatform.system;
+        hostSystem = pkgs.stdenv.hostPlatform.system;
       };
 
       # INFO: Applied to every user's eval. The overlays ride in at

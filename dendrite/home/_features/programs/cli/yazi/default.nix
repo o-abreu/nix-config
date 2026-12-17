@@ -3,14 +3,15 @@
   inputs,
   lib,
   pkgs,
-  system,
+  hostSystem,
   ...
 }: {
-  # INFO: `system` (the legacy module arg, passed via extraSpecialArgs) is
-  #       required here: `pkgs` derives from `config`, and referencing it in
-  #       `imports` causes infinite recursion.
+  # INFO: `hostSystem` (a constant passed via extraSpecialArgs — deliberately
+  #       not named `system`, HM's deprecated legacy arg) is required here:
+  #       `pkgs` derives from `config`, and referencing it in `imports`
+  #       causes infinite recursion.
   imports = [
-    (inputs.nix-yazi-plugins.legacyPackages.${system}.homeManagerModules.default)
+    (inputs.nix-yazi-plugins.legacyPackages.${hostSystem}.homeManagerModules.default)
   ];
   programs.yazi = {
     enable = true;
