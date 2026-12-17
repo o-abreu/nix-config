@@ -24,10 +24,15 @@
 }: let
   ortieStateDir = "${config.xdg.stateHome}/ortie";
 
-  # Pimalaya's Google Desktop application (public PKCE client; the secret is
-  # documented upstream in the ortie README's Google section and is not
-  # confidential). Tokens live in the preserved state dir, so neomutt,
-  # himalaya and the scheduled-send jobs can all read them without a keyring.
+  # Thunderbird's Google OAuth registration — a *verified* app (no
+  # unverified-app block, no user cap), taken verbatim from Thunderbird's
+  # shipped source (`mailnews/base/src/OAuth2Providers.sys.mjs` in
+  # comm-central). The Workspace account (`usp.br`) already allowed exactly
+  # this client when Thunderbird used OAuth2 on it. Public desktop client:
+  # the "secret" is an identifier, not an authenticator (RFC 8252).
+  # CAVEAT: Mozilla rotates these credentials occasionally — when auth starts
+  # failing with `invalid_client` after a Thunderbird update, re-fetch the
+  # pair from that file and bump it here.
   ortieGoogleAccount = tokenFile: {
     client-id = "REDACTED-GOOGLE-CLIENT-ID";
     client-secret.raw = "REDACTED-GOOGLE-CLIENT-SECRET";
@@ -39,12 +44,10 @@
       token = "https://oauth2.googleapis.com/token";
     };
     # INFO: account-level, not under `endpoints` — ortie refuses a `scopes`
-    # field there ("unknown field", verified against ortie 2.1.0).
+    # field there ("unknown field", verified against ortie 2.1.0). Mail only:
+    # the smallest scope set the neomutt/himalaya stack needs.
     scopes = [
       "https://mail.google.com/"
-      "https://www.googleapis.com/auth/calendar"
-      "https://www.googleapis.com/auth/contacts"
-      "https://www.googleapis.com/auth/tasks"
     ];
     storage = {
       read.command = "cat ${tokenFile} 2>/dev/null || true";
