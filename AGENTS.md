@@ -77,8 +77,9 @@ Outstanding work is tracked in `TODO.md` at the repository root.
 │   ├── base.nix        #   flake systems + dendrite.{nixos,home,users,hosts} opts
 │   ├── hosts.nix       #   dendrite.hosts.<name> option + nixosConfigurations loop
 │   ├── hosts/          #   one file per host (pioneer2.nix: host declaration)
-│   ├── nixos.nix       #   shared NixOS aggregate (overlays, common tree)
-│   ├── home-integration.nix  # generic HM-in-NixOS wiring (loops dendrite.users)
+│   ├── nixos/            #   nixos/default.nix: shared aggregate;
+│   │                     #   nixos/home-integration.nix: HM-in-NixOS wiring
+│   │                     #   (loops dendrite.users)
 │   ├── users.nix       #   dendrite.users.<name> option (account declarations)
 │   ├── users/          #   one file per user (abreu.nix: account + HM entry)
 │   ├── home.nix        #   shared HM feature aggregate (features, modules)
@@ -223,29 +224,38 @@ sops.secrets = lib.genAttrs [
   into the `dendrite.nixos` / `dendrite.home` aggregate options
   (`types.deferredModule`, declared in `dendrite/base.nix` and
   `dendrite/users.nix`). Contributors assign inner modules from anywhere;
-  `dendrite/hosts.nix` passes `config.dendrite.nixos` **by value** into
-  `nixosSystem`, and `dendrite/home-integration.nix` loops
+  `dendrite/hosts/default.nix` passes `config.dendrite.nixos` **by value**
+  into `nixosSystem`, and `dendrite/nixos/home-integration.nix` loops
   `config.dendrite.users` into `home-manager.users.*` (each user's module
   value is a closure over the top-level config).
 - **Users and hosts are declared, not hardcoded.** Add a user by creating
-  `dendrite/users/<name>.nix`: it fills `dendrite.users.<name>` (uid,
-  groups, `passwordSecret`, `autoLogin`) and defines the account's
-  `module`, which imports the shared `dendrite.home` aggregate plus
-  account-specific HM modules. Add a host by creating
-  `dendrite/hosts/<name>.nix`: it fills `dendrite.hosts.<name>.module`
-  (host-specific NixOS settings + its `hosts/<name>/features` tree);
-  `dendrite/hosts.nix` loops the map into `flake.nixosConfigurations`.
-  `dendrite/home-integration.nix` contains no username;
-  `dendrite/nixos.nix` no hostname. `home-integration` binds
+  `dendrite/users/<name>/`: it fills `dendrite.users.<name>` (uid, groups,
+  `passwordSecret`, `autoLogin`) and defines the account's `module`, which
+  imports the shared `dendrite.home` aggregate plus account-specific HM
+  modules. The user↔host matrix is explicit: `hosts` (default `[]` = every
+  host) lists which `dendrite.hosts` attribute names the account exists on;
+  per-host filtering happens in `dendrite/nixos/home-integration.nix` against
+  the `dendriteHostName` constant injected by `dendrite/hosts/default.nix`.
+  The account's NixOS-side settings go in `nixosModule` (applied only on the
+  hosts in `hosts`) — never in a bare `dendrite.nixos` assignment, which is
+  broadcast to every host. Add a host by creating
+  `dendrite/hosts/<name>/`: it fills `dendrite.hosts.<name>.module`
+  (host-specific NixOS settings + its `_features` tree);
+  `dendrite/hosts/default.nix` loops the map into `flake.nixosConfigurations`.
+  `dendrite/nixos/home-integration.nix` contains no username;
+  `dendrite/nixos/default.nix` no hostname. `home-integration` binds
   `_module.args.hmConfigs` (per-user HM configs) for inner NixOS
-  consumers like home-preservation, which loops over them.
+  consumers like home-preservation, which loops over them — scoped to
+  the host's users via `dendrite.users.<name>.hosts`.
 - **No specialArgs pass-thru of computed values.** The lower evals receive
   only the constants `inputs` (and `system` for HM, needed at import/merge
   time). Everything computed at the flake level (overlays,
   experimental-features, HM module values) reaches a lower eval as a
   **closure** captured by a top-level module.
-- **`tree`** is bound once for the top-level eval (`_module.args.tree` in
-  `base.nix`); lower-class modules use `inputs.import-tree` instead.
+- **`import-tree` is always called explicitly** as `inputs.import-tree` (in
+  top-level and lower-class modules alike; no `_module.args` alias). It skips
+  any path containing `/_`, and re-rooting it at a directory sidesteps that
+  filter for the rooted tree itself.
 - **Class boundaries**: files under `hosts/` and `home/` are *inner* NixOS /
   HM modules (eval-local args only: `pkgs`, `config`, `lib`, `inputs`,
   `persistentPath`, `hmConfigs`, ...). Files under `dendrite/` are top-level
@@ -329,14 +339,21 @@ Create a module in `home/features/programs/cli/`:
 
 ### Adding a Custom Module
 
-1. Create the module in `modules/nixos/` or `modules/home-manager/` — files
-   are picked up automatically: `dendrite/nixos.nix` and `dendrite/home.nix`
+1. Create the module in `dendrite/nixos/_modules/` (NixOS) or
+   `dendrite/home/_modules/` (Home Manager) — files are picked up
+   automatically: `dendrite/nixos/default.nix` and `dendrite/home/default.nix`
    import-tree those directories into the `dendrite.nixos` / `dendrite.home`
    aggregates. No exporter list to maintain.
 2. `_`-prefix the filename (or directory) to keep a file out of the
-   aggregates (helper files, deliberately-disabled config).
-3. nixvim plugin modules live in `modules/nixvim/` and are imported
-   explicitly by the nixvim feature (`home/features/programs/cli/nixvim/`).
+   aggregates (helper files, deliberately-disabled config): import-tree
+   ignores any path containing `/_`.
+3. nixvim plugin modules are nixvim-class, *not* HM-class (they use nixvim's
+   extended `lib.nixvim`, which only exists inside the nixvim module system).
+   They live co-located with their consumer:
+   `dendrite/home/_features/programs/cli/nixvim/_modules/`. The feature's
+   `default.nix` imports them with `inputs.import-tree ./_modules`; the
+   `_` prefix keeps them out of the `dendrite.home` aggregate sweep, and
+   re-rooting import-tree at the `_modules` directory sidesteps the filter.
 
 ### Overlay Pattern
 

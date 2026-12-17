@@ -13,3 +13,4 @@ TODO.md
 # Legacy configs kept for reference
 home/features/cli/
 *.bak
+.lane/
