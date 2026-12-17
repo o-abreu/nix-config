@@ -11,9 +11,6 @@
 #       to this sweep.
 {
   dendrite.home = {inputs, ...}: {
-    imports = [
-      (inputs.import-tree [./_features])
-      (inputs.import-tree [./_modules])
-    ];
+    imports = [(inputs.import-tree [./_features ./_modules])];
   };
 }
