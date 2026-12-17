@@ -1,13 +1,13 @@
-# INFO: Installs the mail workflow scripts — defined in
-#       `dendrite/packages/_mail-scripts/` (system packages, shared by every
-#       user of this feature) — and materializes the per-user account
-#       mapping they resolve at runtime: From-address → himalaya account
-#       name, written next to the screener's list files
-#       (`~/.config/neomutt/lists/`). The account set comes from
+# INFO: Materializes the per-user account mapping consumed by the mail
+#       workflow scripts (From-address → himalaya account name), written
+#       next to the screener's list files (`~/.config/neomutt/lists/`).
+#       The scripts themselves are system packages in
+#       `dendrite/packages/_mail-scripts/`, NOT installed on the user's
+#       PATH — the neomutt binds/macros and the timeout-hook reference
+#       them inline by store path (see `keymaps/common/neomutt.nix` and
+#       `./neomutt.nix`). The account set comes from
 #       `home/abreu/_mail/accounts/` (via ./_accounts.nix): adding an
-#       account there extends this mapping without edits here. The
-#       neomutt binds/macros that invoke the scripts resolve via PATH
-#       (see `keymaps/common/neomutt.nix`).
+#       account there extends this mapping without edits here.
 {
   config,
   lib,
@@ -22,14 +22,9 @@ in {
       accounts.himalayaAccounts)
     + "\n";
 
-  home.packages = with pkgs; [
-    mail-screen
-    mail-screen-list
-    mail-schedule
-    mail-send
-    mail-picker
+  home.packages = [
     # INFO: jq rides along for ad-hoc envelope queries; the scripts carry
     #       their own via runtimeInputs.
-    jq
+    pkgs.jq
   ];
 }

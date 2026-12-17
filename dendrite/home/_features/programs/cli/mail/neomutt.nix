@@ -36,7 +36,7 @@ in {
       # Screener pass on every mail check (reactive; unknown senders stay in
       # the INBOX unless mail-screen runs with --toscreen)
       set timeout = 60
-      timeout-hook "mail-screen 25 >/dev/null 2>&1"
+      timeout-hook "${pkgs.mail-screen}/bin/mail-screen 25 >/dev/null 2>&1"
     '';
   };
 

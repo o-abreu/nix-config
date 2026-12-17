@@ -208,14 +208,12 @@
       file="$outbox/scheduled-$stamp.eml"
       mv "$pending" "$file"
 
-      # INFO: Absolute path — atd executes the payload with its own minimal
-      #       PATH. The per-user HM profile bin is a stable symlink updated
-      #       by every switch (never GC'd), unlike a store path baked at
-      #       schedule time; the `command -v` fallback covers environments
-      #       without the NixOS HM integration.
-      send_bin="/etc/profiles/per-user/$(id -un)/bin/mail-send"
-      [ -x "$send_bin" ] || send_bin="$(command -v mail-send)"
-      printf '%s %s\n' "$send_bin" "$file" | at "$when" 2>&1
+      # INFO: Absolute store path — atd executes the payload with its own
+      #       minimal PATH, so the sibling script's derivation is baked in
+      #       at build time. A scheduled send that crosses a generation
+      #       switch keeps firing the schedule-time path (possibly pruned
+      #       by then) — re-check pending jobs after switches.
+      printf '%s %s\n' '${mailSend}/bin/mail-send' "$file" | at "$when" 2>&1
       echo "Scheduled via account '$account': $file"
     '';
   };

@@ -7,7 +7,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: let
   himalayaAccounts = lib.filterAttrs (_: a: a.himalaya.enable) config.accounts.email.accounts;
