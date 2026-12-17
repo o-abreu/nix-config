@@ -29,8 +29,8 @@
   # confidential). Tokens live in the preserved state dir, so neomutt,
   # himalaya and the scheduled-send jobs can all read them without a keyring.
   ortieGoogleAccount = tokenFile: {
-    client-id = "<google-oauth-client-id>";
-    client-secret.raw = "<google-oauth-client-secret>";
+    client-id = "REDACTED-GOOGLE-CLIENT-ID";
+    client-secret.raw = "REDACTED-GOOGLE-CLIENT-SECRET";
 
     extras.access_type = "offline";
     auto-refresh = true;

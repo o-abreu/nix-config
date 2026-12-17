@@ -32,6 +32,7 @@
     text = ''
       outbox="$HOME/.local/state/mail/outbox"
       pending="$outbox/pending.eml"
+      mkdir -p "$outbox"
 
       printf 'Send later (+2h/+30m/+1d/17:30/tomorrow/…): '
       read -r when
