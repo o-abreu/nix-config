@@ -25,7 +25,7 @@
         # INFO: The mail workflow scripts (mail-screen/-list, mail-schedule,
         # mail-send, mail-picker): user-agnostic — accounts resolve at runtime
         # from `~/.config/mail/accounts.tsv`, generated per user by
-        # `home/_features/programs/cli/mail/scripts.nix`.
+        # `home/_features/programs/cli/mail/himalaya.nix`.
         inherit
           (callPackage ./_mail {})
           mail-picker

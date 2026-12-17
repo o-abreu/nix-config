@@ -4,7 +4,7 @@
 # pandoc recipe), the yazi attachment picker, and send-later via `at`. The
 # scripts they invoke are system packages in
 # `dendrite/packages/_mail/`, referenced inline by store path (not
-# installed on PATH — see `features/programs/cli/mail/scripts.nix`); the
+# installed on PATH — see `features/programs/cli/mail/himalaya.nix`); the
 # ABNT2 rotation lives in `keymaps/abnt2/neomutt/movement.nix`.
 {
   lib,
